@@ -22,6 +22,9 @@ export default function EpisodeForm({ episode, onSubmit, onCancel }) {
         const frameDom = parser.parseFromString(url, 'text/html').querySelector('iframe');
 
         url = frameDom?.src || url;
+        if (url?.startsWith('http://')) {
+          url = url.replace('http://', 'https://');
+        }
       } catch (error) {
         console.error('格式化失败', error);
       } finally {
