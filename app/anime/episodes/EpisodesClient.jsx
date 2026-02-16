@@ -179,7 +179,7 @@ export default function EpisodesClient() {
           onCancel={handleCancel}
           footer={null}
           width={600}
-          key={editingEpisode?.id}
+          destroyOnHidden
         >
           <EpisodeForm episode={editingEpisode} onSubmit={handleSubmit} onCancel={handleCancel} />
         </Modal>

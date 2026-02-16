@@ -195,7 +195,7 @@ export default function Home() {
           onCancel={handleCancel}
           footer={null}
           width={600}
-          key={editingAnime?.id}
+          destroyOnHidden
         >
           <AnimeForm
             anime={editingAnime}
