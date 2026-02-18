@@ -14,25 +14,6 @@ export default function EpisodeForm({ episode, onSubmit, onCancel }) {
     }
   };
 
-  const onValuesChange = (changedValues) => {
-    if (changedValues.playUrl) {
-      let url = changedValues.playUrl.trim();
-      try {
-        const parser = new DOMParser();
-        const frameDom = parser.parseFromString(url, 'text/html').querySelector('iframe');
-
-        url = frameDom?.src || url;
-        if (url?.startsWith('http://')) {
-          url = url.replace('http://', 'https://');
-        }
-      } catch (error) {
-        console.error('格式化失败', error);
-      } finally {
-        form.setFieldsValue({ playUrl: url });
-      }
-    }
-  };
-
   return (
     <Form
       form={form}
@@ -43,7 +24,6 @@ export default function EpisodeForm({ episode, onSubmit, onCancel }) {
         episodeNum: episode.episodeNum,
         description: episode.description || '',
       } : {}}
-      onValuesChange={onValuesChange}
     >
       <Form.Item
         label="剧集名称"
