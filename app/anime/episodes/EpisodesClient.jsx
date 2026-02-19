@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Table, Button, Space, Modal, message, Spin, Popconfirm } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, ArrowLeftOutlined } from '@ant-design/icons';
-import { useRequest } from 'ahooks';
+import { useRequest, useAntdTable } from 'ahooks';
 import Layout from '../../components/Layout';
 import EpisodeForm from '../../components/EpisodeForm';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -17,14 +17,25 @@ export default function EpisodesClient() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEpisode, setEditingEpisode] = useState(undefined);
 
-  const { data: episodes = [], loading, refresh } = useRequest(() => getEpisodes(animeId), {
-    ready: !!animeId,
-    refreshDeps: [animeId],
-    onError: (error) => {
-      console.error('获取剧集列表失败:', error);
-      message.error('获取剧集列表失败');
+  // 使用 useAntdTable 处理列表分页（后端当前返回全量列表，这里交给 Table 做前端分页）
+  const { tableProps, refresh } = useAntdTable(
+    async () => {
+      const list = (await getEpisodes(animeId)) || [];
+      return {
+        list,
+        total: list.length,
+      };
     },
-  });
+    {
+      defaultPageSize: 10,
+      ready: !!animeId,
+      refreshDeps: [animeId],
+      onError: (error) => {
+        console.error('获取剧集列表失败:', error);
+        message.error('获取剧集列表失败');
+      },
+    }
+  );
 
   const { run: runCreate, loading: createLoading } = useRequest((data) => createEpisode(animeId, data), {
     manual: true,
@@ -159,15 +170,16 @@ export default function EpisodesClient() {
         {!animeId ? (
           <div className="text-gray-500">缺少 animeId 参数，请从“动画列表 → 管理剧集”进入。</div>
         ) : (
-          <Spin spinning={loading || createLoading || updateLoading || deleteLoading}>
+          <Spin spinning={tableProps.loading || createLoading || updateLoading || deleteLoading}>
             <Table
+              {...tableProps}
               columns={columns}
-              dataSource={episodes || []}
-              rowKey="id"
+              rowKey={(record) => String(record?.id)}
               pagination={{
-                pageSize: 10,
+                ...tableProps.pagination,
                 showSizeChanger: true,
                 showTotal: (total) => `共 ${total} 条记录`,
+                pageSizeOptions: ['10', '20', '50', '100'],
               }}
             />
           </Spin>

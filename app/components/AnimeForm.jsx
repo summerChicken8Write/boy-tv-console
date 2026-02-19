@@ -9,7 +9,6 @@ export default function AnimeForm({ anime, onSubmit, onCancel }) {
     try {
       const values = await form.validateFields();
       onSubmit(values);
-      message.success(anime ? '更新成功' : '创建成功');
     } catch (error) {
       console.error('表单验证失败:', error);
     }
